@@ -13,8 +13,8 @@
     <style>@@media print { .no-print { display: none; } } body { max-width: 780px; margin: 20px auto; }</style>
 </head>
 <body>
-    <div class="p-4 border">
-        <div class="fw-bold">@hospital?.Name</div>
+    <div class="p-4 border rounded-3">
+        <div class="fw-bold">@(hospital?.Name ?? "Bệnh viện E")</div>
         <h5 class="text-center fw-bold my-3">ĐƠN THUỐC (@Model.PrescriptionCode)</h5>
         <p class="small"><strong>Bệnh nhân:</strong> @patient?.FullName (@patient?.PatientCode) | <strong>Ngày kê:</strong> @HospitalTime.ToVietnamTime(Model.PrescribedAtUtc).ToString("dd/MM/yyyy HH:mm")</p>
         <table class="table table-sm table-bordered small">

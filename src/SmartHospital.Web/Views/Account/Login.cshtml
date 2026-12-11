@@ -3,38 +3,105 @@
     ViewData["Title"] = "Đăng nhập hệ thống";
 }
 
-<div class="row justify-content-center mt-5">
-    <div class="col-md-5 col-lg-4">
-        <div class="sh-card p-4">
-            <div class="text-center mb-4">
-                <span class="badge bg-primary px-3 py-2 mb-2">SmartHospital</span>
-                <h4 class="fw-bold mb-1">Đăng nhập hệ thống</h4>
-                <p class="text-muted small mb-0">Hệ thống quản lý bệnh viện tích hợp</p>
+<div class="row justify-content-center">
+    <div class="col-lg-9 col-xl-8">
+        <div class="sh-login-card row g-0">
+            <div class="col-md-5 sh-login-aside d-none d-md-flex">
+                <div>
+                    <div class="d-flex align-items-center gap-2 mb-4">
+                        <span class="sh-brand-emblem">
+                            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                                <path d="M12 5v14M5 12h14" />
+                            </svg>
+                        </span>
+                        <div>
+                            <div class="fw-bold fs-5 lh-sm">Bệnh viện E</div>
+                            <div class="small text-white-50">SmartHospital HIS</div>
+                        </div>
+                    </div>
+
+                    <h4 class="fw-bold mb-2">Hệ thống Quản lý Bệnh viện Tích hợp</h4>
+                    <p class="small text-white-50 mb-4">
+                        Nền tảng vận hành thống nhất cho tiếp đón, khám chữa bệnh, cận lâm sàng, dược, nội trú và tài chính.
+                    </p>
+
+                    <div class="d-flex flex-column gap-3">
+                        <div class="sh-login-feature">
+                            <span class="sh-login-feature-dot">1</span>
+                            <div>
+                                <div class="fw-semibold">Tiếp đón &amp; Điều phối thông minh</div>
+                                <div class="small text-white-50">Cấp số tự động, theo dõi hàng đợi theo phòng khám.</div>
+                            </div>
+                        </div>
+                        <div class="sh-login-feature">
+                            <span class="sh-login-feature-dot">2</span>
+                            <div>
+                                <div class="fw-semibold">Bệnh án điện tử (EMR) &amp; CLS</div>
+                                <div class="small text-white-50">Liên thông chỉ định xét nghiệm, CĐHA và đơn thuốc.</div>
+                            </div>
+                        </div>
+                        <div class="sh-login-feature">
+                            <span class="sh-login-feature-dot">3</span>
+                            <div>
+                                <div class="fw-semibold">Nội trú, Kho Dược &amp; Viện phí</div>
+                                <div class="small text-white-50">Quản lý giường bệnh, tồn kho theo lô và thu ngân minh bạch.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="small text-white-50 pt-4 border-top border-white border-opacity-25">
+                    Bệnh viện E &bull; Bảo mật phân quyền theo vai trò
+                </div>
             </div>
 
-            <form asp-action="Login" method="post">
-                <input type="hidden" asp-for="ReturnUrl" />
-                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
-
-                <div class="mb-3">
-                    <label asp-for="UserName" class="form-label fw-medium">Tên đăng nhập</label>
-                    <input asp-for="UserName" class="form-control" autocomplete="username" autofocus />
-                    <span asp-validation-for="UserName" class="text-danger small"></span>
+            <div class="col-md-7 p-4 p-sm-5">
+                <div class="d-md-none text-center mb-4">
+                    <span class="badge bg-primary px-3 py-2 mb-2">Bệnh viện E</span>
+                    <div class="text-muted small">Hệ thống quản lý bệnh viện tích hợp</div>
                 </div>
 
-                <div class="mb-3">
-                    <label asp-for="Password" class="form-label fw-medium">Mật khẩu</label>
-                    <input asp-for="Password" class="form-control" autocomplete="current-password" />
-                    <span asp-validation-for="Password" class="text-danger small"></span>
+                <div class="mb-4">
+                    <span class="sh-hospital-pill mb-2">
+                        <span class="sh-hospital-dot"></span>
+                        Cổng đăng nhập nội bộ — Bệnh viện E
+                    </span>
+                    <h3 class="fw-bold mb-1 text-dark">Chào mừng trở lại</h3>
+                    <p class="text-muted small mb-0">Vui lòng đăng nhập bằng tài khoản được cấp để bắt đầu ca làm việc.</p>
                 </div>
 
-                <div class="form-check mb-3">
-                    <input asp-for="RememberMe" class="form-check-input" />
-                    <label asp-for="RememberMe" class="form-check-label small">Ghi nhớ phiên làm việc</label>
-                </div>
+                <form asp-action="Login" method="post">
+                    <input type="hidden" asp-for="ReturnUrl" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
 
-                <button type="submit" class="btn btn-primary w-100 fw-semibold">Đăng nhập</button>
-            </form>
+                    <div class="mb-3">
+                        <label asp-for="UserName" class="form-label fw-semibold small">Tên đăng nhập</label>
+                        <input asp-for="UserName" class="form-control form-control-lg fs-6" placeholder="Nhập tên đăng nhập..." autocomplete="username" autofocus />
+                        <span asp-validation-for="UserName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Password" class="form-label fw-semibold small">Mật khẩu</label>
+                        <div class="input-group">
+                            <input asp-for="Password" id="loginPasswordInput" class="form-control form-control-lg fs-6" placeholder="Nhập mật khẩu..." autocomplete="current-password" />
+                            <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-toggle-password="loginPasswordInput" aria-label="Hiện mật khẩu">Hiện</button>
+                        </div>
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div class="form-check mb-0">
+                            <input asp-for="RememberMe" class="form-check-input" />
+                            <label asp-for="RememberMe" class="form-check-label small text-muted">Ghi nhớ phiên làm việc</label>
+                        </div>
+                        <span class="small text-muted">Múi giờ: GMT+7</span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg w-100 fw-semibold fs-6 py-2">
+                        Đăng nhập hệ thống
+                    </button>
+                </form>
+            </div>
         </div>
     </div>
 </div>

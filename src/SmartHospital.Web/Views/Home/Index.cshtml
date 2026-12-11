@@ -5,132 +5,273 @@
     var facilities = ViewBag.Facilities as IReadOnlyList<SmartHospital.Domain.Organization.Facility> ?? [];
     var activeFacId = (Guid)(ViewBag.ActiveFacilityId ?? Guid.Empty);
     var notifications = ViewBag.Notifications as IReadOnlyList<SmartHospital.Domain.Audit.Notification> ?? [];
+    var hospitalName = (ViewBag.HospitalName as string) ?? "Bệnh viện E";
+    var bedPercent = Model.TotalBedsCount > 0 ? (int)Math.Round(Model.OccupiedBedsCount * 100.0 / Model.TotalBedsCount) : 0;
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-    <div>
-        <span class="text-muted small">Múi giờ hiển thị: Asia/Ho_Chi_Minh | Đơn vị tiền tệ: VND</span>
+<div class="sh-hero-banner mb-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 position-relative" style="z-index: 1;">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="badge bg-white text-dark fw-semibold px-2 py-1">@hospitalName</span>
+                <span class="small text-white-50">Múi giờ: Asia/Ho_Chi_Minh &bull; Đơn vị: VND</span>
+            </div>
+            <h4 class="fw-bold mb-1">Xin chào, @CurrentUser.FullName</h4>
+            <p class="small text-white-50 mb-0">Theo dõi nhanh hoạt động khám chữa bệnh, cận lâm sàng, nội trú và tài chính trong ngày.</p>
+        </div>
+
+        @if (facilities.Count > 0)
+        {
+            <form asp-action="SwitchFacility" method="post" class="d-flex align-items-center gap-2">
+                <label class="small text-white-50 mb-0 text-nowrap">Cơ sở làm việc:</label>
+                <select name="facilityId" class="form-select form-select-sm sh-hero-facility-select" onchange="this.form.submit()">
+                    @foreach (var f in facilities)
+                    {
+                        <option value="@f.Id" selected="@(f.Id == activeFacId)">@f.Code - @f.Name</option>
+                    }
+                </select>
+            </form>
+        }
     </div>
-    @if (facilities.Count > 0)
-    {
-        <form asp-action="SwitchFacility" method="post" class="d-flex align-items-center gap-2">
-            <label class="small text-muted mb-0">Cơ sở:</label>
-            <select name="facilityId" class="form-select form-select-sm" onchange="this.form.submit()">
-                @foreach (var f in facilities)
-                {
-                    <option value="@f.Id" selected="@(f.Id == activeFacId)">@f.Code - @f.Name</option>
-                }
-            </select>
-        </form>
-    }
 </div>
 
 <div class="row g-3 mb-4">
     <div class="col-sm-6 col-xl-3">
-        <div class="sh-kpi-card">
-            <div class="sh-kpi-label">Lượt khám hôm nay</div>
+        <div class="sh-kpi-card kpi-teal">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <div class="sh-kpi-label">Lượt khám hôm nay</div>
+                <span class="sh-kpi-icon">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4" /><path d="M4 20c1.8-3.5 5-5 8-5s6.2 1.5 8 5" /></svg>
+                </span>
+            </div>
             <div class="sh-kpi-value">@Model.EncountersToday</div>
-        </div>
-    </div>
-    <div class="col-sm-6 col-xl-3">
-        <div class="sh-kpi-card">
-            <div class="sh-kpi-label">Bệnh nhân đang chờ khám</div>
-            <div class="sh-kpi-value">@Model.WaitingQueueCount</div>
-        </div>
-    </div>
-    <div class="col-sm-6 col-xl-3">
-        <div class="sh-kpi-card">
-            <div class="sh-kpi-label">Nội trú / Giường sử dụng</div>
-            <div class="sh-kpi-value">@Model.ActiveAdmissionsCount <span class="fs-6 text-muted fw-normal">(@Model.OccupiedBedsCount / @Model.TotalBedsCount giường)</span></div>
-        </div>
-    </div>
-    <div class="col-sm-6 col-xl-3">
-        <div class="sh-kpi-card">
-            <div class="sh-kpi-label">Doanh thu đã thu hôm nay</div>
-            <div class="sh-kpi-value">@Model.RevenueToday.ToString("N0") đ</div>
+            <div class="small text-muted mt-1">Tổng số lượt tiếp nhận trong ngày</div>
         </div>
     </div>
 
     <div class="col-sm-6 col-xl-3">
-        <div class="sh-kpi-card">
-            <div class="sh-kpi-label">Xét nghiệm đang xử lý</div>
+        <div class="sh-kpi-card kpi-amber">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <div class="sh-kpi-label">Bệnh nhân đang chờ khám</div>
+                <span class="sh-kpi-icon">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+                </span>
+            </div>
+            <div class="sh-kpi-value">@Model.WaitingQueueCount</div>
+            <div class="small text-muted mt-1">Đang chờ tại các phòng khám</div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="sh-kpi-card kpi-blue">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <div class="sh-kpi-label">Nội trú / Giường sử dụng</div>
+                <span class="sh-kpi-icon">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v11M3 14h18v4M21 14v-3a3 3 0 0 0-3-3h-7v6" /></svg>
+                </span>
+            </div>
+            <div class="sh-kpi-value">@Model.ActiveAdmissionsCount <span class="fs-6 text-muted fw-normal">(@Model.OccupiedBedsCount / @Model.TotalBedsCount)</span></div>
+            <div class="progress mt-2" style="height: 6px;">
+                <div class="progress-bar bg-info" role="progressbar" style="width: @(bedPercent)%;" aria-valuenow="@bedPercent" aria-valuemin="0" aria-valuemax="100"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="sh-kpi-card kpi-emerald">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <div class="sh-kpi-label">Doanh thu đã thu hôm nay</div>
+                <span class="sh-kpi-icon">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="2" /><circle cx="12" cy="12" r="2.5" /></svg>
+                </span>
+            </div>
+            <div class="sh-kpi-value text-success">@Model.RevenueToday.ToString("N0") đ</div>
+            <div class="small text-muted mt-1">Tổng thu tại quầy thu ngân</div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="sh-kpi-card kpi-cyan">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <div class="sh-kpi-label">Xét nghiệm đang xử lý</div>
+                <span class="sh-kpi-icon">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3" /></svg>
+                </span>
+            </div>
             <div class="sh-kpi-value">@Model.PendingLabOrdersCount</div>
+            <div class="small text-muted mt-1">Phiếu chỉ định chờ lấy mẫu/chạy máy</div>
         </div>
     </div>
+
     <div class="col-sm-6 col-xl-3">
-        <div class="sh-kpi-card">
-            <div class="sh-kpi-label">Kết quả XN chờ duyệt</div>
+        <div class="sh-kpi-card kpi-indigo">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <div class="sh-kpi-label">Kết quả XN chờ duyệt</div>
+                <span class="sh-kpi-icon">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4" /><circle cx="12" cy="12" r="9" /></svg>
+                </span>
+            </div>
             <div class="sh-kpi-value">@Model.PendingLabVerifyCount</div>
+            <div class="small text-muted mt-1">Chờ bác sĩ/người duyệt xác nhận</div>
         </div>
     </div>
+
     <div class="col-sm-6 col-xl-3">
-        <div class="sh-kpi-card">
-            <div class="sh-kpi-label">Đơn thuốc chờ cấp phát</div>
+        <div class="sh-kpi-card kpi-purple">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <div class="sh-kpi-label">Đơn thuốc chờ cấp phát</div>
+                <span class="sh-kpi-icon">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3" /><path d="M12 8v8M8 12h8" /></svg>
+                </span>
+            </div>
             <div class="sh-kpi-value">@Model.PendingPrescriptionsCount</div>
+            <div class="small text-muted mt-1">Đang chờ tại quầy cấp phát dược</div>
         </div>
     </div>
+
     <div class="col-sm-6 col-xl-3">
-        <div class="sh-kpi-card">
-            <div class="sh-kpi-label">Lô thuốc cảnh báo tồn thấp</div>
-            <div class="sh-kpi-value">@Model.LowStockBatchCount</div>
+        <div class="sh-kpi-card kpi-rose">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <div class="sh-kpi-label">Lô thuốc cảnh báo tồn thấp</div>
+                <span class="sh-kpi-icon">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01" /><path d="M10.3 4.3L2.8 17.2A2 2 0 0 0 4.5 20h15a2 2 0 0 0 1.7-2.8L13.7 4.3a2 2 0 0 0-3.4 0z" /></svg>
+                </span>
+            </div>
+            <div class="sh-kpi-value @(Model.LowStockBatchCount > 0 ? "text-danger" : "")">@Model.LowStockBatchCount</div>
+            <div class="small text-muted mt-1">Cần kiểm tra bổ sung tồn kho</div>
         </div>
     </div>
 </div>
 
 <div class="row g-3">
     <div class="col-lg-7">
-        <div class="sh-card p-3">
-            <h6 class="fw-bold mb-3">Truy cập nhanh theo vai trò</h6>
-            <div class="d-flex flex-wrap gap-2">
+        <div class="sh-card p-3 p-md-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h6 class="fw-bold mb-0">Truy cập nhanh theo vai trò</h6>
+                    <div class="small text-muted">Chọn phân hệ để bắt đầu xử lý công việc</div>
+                </div>
+            </div>
+            <div class="row g-2">
                 @if (CurrentUser.HasPermission(PermissionCodes.PatientCreate))
                 {
-                    <a class="btn btn-outline-primary btn-sm" asp-area="Patients" asp-controller="Patients" asp-action="Create">+ Tiếp nhận bệnh nhân mới</a>
+                    <div class="col-sm-6">
+                        <a class="sh-quick-tile" asp-area="Patients" asp-controller="Patients" asp-action="Create">
+                            <span class="sh-quick-tile-icon">+</span>
+                            <div>
+                                <div class="fw-semibold small">Tiếp nhận bệnh nhân mới</div>
+                                <div class="text-muted" style="font-size: 0.75rem;">Tạo hồ sơ hành chính</div>
+                            </div>
+                        </a>
+                    </div>
                 }
                 @if (CurrentUser.HasPermission(PermissionCodes.AppointmentRead))
                 {
-                    <a class="btn btn-outline-primary btn-sm" asp-area="Reception" asp-controller="Reception" asp-action="QueueBoard">Bảng hàng đợi phòng khám</a>
+                    <div class="col-sm-6">
+                        <a class="sh-quick-tile" asp-area="Reception" asp-controller="Reception" asp-action="QueueBoard">
+                            <span class="sh-quick-tile-icon">STT</span>
+                            <div>
+                                <div class="fw-semibold small">Bảng hàng đợi phòng khám</div>
+                                <div class="text-muted" style="font-size: 0.75rem;">Cấp số và gọi bệnh nhân</div>
+                            </div>
+                        </a>
+                    </div>
                 }
                 @if (CurrentUser.HasPermission(PermissionCodes.ClinicalRead))
                 {
-                    <a class="btn btn-outline-primary btn-sm" asp-area="Clinical" asp-controller="Clinical" asp-action="Index">Danh sách chờ khám (EMR)</a>
+                    <div class="col-sm-6">
+                        <a class="sh-quick-tile" asp-area="Clinical" asp-controller="Clinical" asp-action="Index">
+                            <span class="sh-quick-tile-icon">EMR</span>
+                            <div>
+                                <div class="fw-semibold small">Danh sách chờ khám</div>
+                                <div class="text-muted" style="font-size: 0.75rem;">Ghi bệnh án, chỉ định, kê đơn</div>
+                            </div>
+                        </a>
+                    </div>
                 }
                 @if (CurrentUser.HasPermission(PermissionCodes.LabRead))
                 {
-                    <a class="btn btn-outline-primary btn-sm" asp-area="Laboratory" asp-controller="Laboratory" asp-action="Index">Phòng xét nghiệm (LIS)</a>
+                    <div class="col-sm-6">
+                        <a class="sh-quick-tile" asp-area="Laboratory" asp-controller="Laboratory" asp-action="Index">
+                            <span class="sh-quick-tile-icon">LIS</span>
+                            <div>
+                                <div class="fw-semibold small">Phòng xét nghiệm</div>
+                                <div class="text-muted" style="font-size: 0.75rem;">Nhận mẫu, nhập &amp; duyệt KQ</div>
+                            </div>
+                        </a>
+                    </div>
                 }
                 @if (CurrentUser.HasPermission(PermissionCodes.PharmacyRead))
                 {
-                    <a class="btn btn-outline-primary btn-sm" asp-area="Pharmacy" asp-controller="Pharmacy" asp-action="Index">Cấp phát thuốc</a>
+                    <div class="col-sm-6">
+                        <a class="sh-quick-tile" asp-area="Pharmacy" asp-controller="Pharmacy" asp-action="Index">
+                            <span class="sh-quick-tile-icon">Rx</span>
+                            <div>
+                                <div class="fw-semibold small">Cấp phát thuốc</div>
+                                <div class="text-muted" style="font-size: 0.75rem;">Xuất kho theo đơn &amp; FEFO</div>
+                            </div>
+                        </a>
+                    </div>
                 }
                 @if (CurrentUser.HasPermission(PermissionCodes.BillingRead))
                 {
-                    <a class="btn btn-outline-primary btn-sm" asp-area="Billing" asp-controller="Billing" asp-action="Index">Thu ngân &amp; Hóa đơn</a>
+                    <div class="col-sm-6">
+                        <a class="sh-quick-tile" asp-area="Billing" asp-controller="Billing" asp-action="Index">
+                            <span class="sh-quick-tile-icon">đ</span>
+                            <div>
+                                <div class="fw-semibold small">Thu ngân &amp; Hóa đơn</div>
+                                <div class="text-muted" style="font-size: 0.75rem;">Lập bảng kê, thanh toán</div>
+                            </div>
+                        </a>
+                    </div>
                 }
                 @if (CurrentUser.HasPermission(PermissionCodes.InpatientRead))
                 {
-                    <a class="btn btn-outline-primary btn-sm" asp-area="Inpatient" asp-controller="Inpatient" asp-action="Index">Sơ đồ giường nội trú</a>
+                    <div class="col-sm-6">
+                        <a class="sh-quick-tile" asp-area="Inpatient" asp-controller="Inpatient" asp-action="Index">
+                            <span class="sh-quick-tile-icon">NT</span>
+                            <div>
+                                <div class="fw-semibold small">Sơ đồ giường nội trú</div>
+                                <div class="text-muted" style="font-size: 0.75rem;">Phân giường, chuyển, xuất viện</div>
+                            </div>
+                        </a>
+                    </div>
                 }
             </div>
         </div>
     </div>
+
     <div class="col-lg-5">
-        <div class="sh-card p-3">
-            <h6 class="fw-bold mb-3">Thông báo hệ thống gần đây</h6>
+        <div class="sh-card p-3 p-md-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h6 class="fw-bold mb-0">Thông báo hệ thống gần đây</h6>
+                    <div class="small text-muted">Cập nhật vận hành tại @hospitalName</div>
+                </div>
+                <span class="badge bg-light text-dark border">@notifications.Count</span>
+            </div>
+
             @if (notifications.Count == 0)
             {
-                <p class="text-muted small mb-0">Chưa có thông báo mới.</p>
+                <div class="text-center py-4 text-muted small">
+                    <div class="fw-semibold mb-1">Chưa có thông báo mới</div>
+                    <div>Mọi thông báo vận hành và cảnh báo sẽ hiển thị tại đây.</div>
+                </div>
             }
             else
             {
-                <ul class="list-group list-group-flush small">
+                <div class="list-group list-group-flush small">
                     @foreach (var n in notifications)
                     {
-                        <li class="list-group-item px-0">
-                            <div class="fw-semibold">@n.Title</div>
+                        <div class="list-group-item px-0 py-2">
+                            <div class="d-flex justify-content-between align-items-start gap-2">
+                                <div class="fw-semibold text-dark">@n.Title</div>
+                                <span class="text-muted text-nowrap" style="font-size: 0.72rem;">@HospitalTime.ToVietnamTime(n.CreatedAtUtc).ToString("dd/MM HH:mm")</span>
+                            </div>
                             <div class="text-muted">@n.Message</div>
-                        </li>
+                        </div>
                     }
-                </ul>
+                </div>
             }
         </div>
     </div>

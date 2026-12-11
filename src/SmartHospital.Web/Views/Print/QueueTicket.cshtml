@@ -15,8 +15,8 @@
     <style>@@media print { .no-print { display: none; } } body { max-width: 420px; margin: 20px auto; }</style>
 </head>
 <body>
-    <div class="border p-4 text-center">
-        <div class="fw-bold">@hospital?.Name</div>
+    <div class="border rounded-3 p-4 text-center shadow-sm">
+        <div class="fw-bold text-uppercase">@(hospital?.Name ?? "Bệnh viện E")</div>
         <div class="small text-muted mb-3">PHIẾU TIẾP NHẬN &amp; SỐ THỨ TỰ KHÁM</div>
         <div class="display-4 fw-bold my-2">@Model.TicketNumber</div>
         <div class="fw-semibold">@clinic?.Name</div>

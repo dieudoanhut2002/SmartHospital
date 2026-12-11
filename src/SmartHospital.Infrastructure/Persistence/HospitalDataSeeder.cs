@@ -129,7 +129,7 @@ public class HospitalDataSeeder(
             hospital = new Hospital
             {
                 Code = "BV-DEMO",
-                Name = "Bệnh viện Đa khoa SmartHospital [Demo]",
+                Name = "Bệnh viện E",
                 TaxCode = "0100000001",
                 Phone = "024-3999-0000",
                 Email = "lienhe@smarthospital.demo",
@@ -138,6 +138,11 @@ public class HospitalDataSeeder(
                 CurrencyCode = "VND"
             };
             db.Hospitals.Add(hospital);
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        else if (hospital.Name == "Bệnh viện Đa khoa SmartHospital [Demo]")
+        {
+            hospital.Name = "Bệnh viện E";
             await db.SaveChangesAsync(cancellationToken);
         }
 

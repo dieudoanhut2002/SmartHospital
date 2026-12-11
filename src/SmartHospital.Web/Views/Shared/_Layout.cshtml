@@ -1,10 +1,18 @@
 ﻿@inject ICurrentUserService CurrentUser
+@{
+    var fullName = string.IsNullOrWhiteSpace(CurrentUser.FullName) ? "Người dùng" : CurrentUser.FullName;
+    var initials = string.Concat(
+        fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                .TakeLast(2)
+                .Select(p => char.ToUpperInvariant(p[0])));
+    if (string.IsNullOrWhiteSpace(initials)) initials = "NV";
+}
 <!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - SmartHospital</title>
+    <title>@ViewData["Title"] - Bệnh viện E</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
@@ -12,23 +20,47 @@
 @if (User.Identity?.IsAuthenticated == true)
 {
     <div class="sh-wrapper">
+        <div id="shSidebarBackdrop" class="sh-sidebar-backdrop no-print"></div>
         <aside id="shSidebar" class="sh-sidebar no-print">
-            <div class="sh-brand">
-                <span class="badge bg-info text-dark">SH</span>
-                <span>SmartHospital</span>
-            </div>
-            <nav class="nav flex-column pb-4 overflow-auto">
-                <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Tổng quan (Dashboard)</a>
+            <a class="sh-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                <span class="sh-brand-emblem" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                        <path d="M12 5v14M5 12h14" />
+                    </svg>
+                </span>
+                <div>
+                    <div class="sh-brand-title">Bệnh viện E</div>
+                    <div class="sh-brand-subtitle">Hệ thống Quản lý Y tế</div>
+                </div>
+            </a>
 
-                @if (CurrentUser.HasPermission(PermissionCodes.PatientRead))
+            <nav class="nav flex-column py-2 overflow-auto">
+                <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></svg>
+                    <span>Tổng quan (Dashboard)</span>
+                </a>
+
+                @if (CurrentUser.HasPermission(PermissionCodes.PatientRead) || CurrentUser.HasPermission(PermissionCodes.AppointmentRead))
                 {
                     <div class="sh-nav-section">Bệnh nhân &amp; Tiếp đón</div>
-                    <a class="nav-link" asp-area="Patients" asp-controller="Patients" asp-action="Index">Hồ sơ bệnh nhân</a>
+                }
+                @if (CurrentUser.HasPermission(PermissionCodes.PatientRead))
+                {
+                    <a class="nav-link" asp-area="Patients" asp-controller="Patients" asp-action="Index">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4" /><path d="M4 20c1.8-3.5 5-5 8-5s6.2 1.5 8 5" /></svg>
+                        <span>Hồ sơ bệnh nhân</span>
+                    </a>
                 }
                 @if (CurrentUser.HasPermission(PermissionCodes.AppointmentRead))
                 {
-                    <a class="nav-link" asp-area="Reception" asp-controller="Reception" asp-action="Appointments">Lịch hẹn khám</a>
-                    <a class="nav-link" asp-area="Reception" asp-controller="Reception" asp-action="QueueBoard">Tiếp đón &amp; Hàng đợi</a>
+                    <a class="nav-link" asp-area="Reception" asp-controller="Reception" asp-action="Appointments">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M8 3v4M16 3v4M3 10h18" /></svg>
+                        <span>Lịch hẹn khám</span>
+                    </a>
+                    <a class="nav-link" asp-area="Reception" asp-controller="Reception" asp-action="QueueBoard">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h12M4 17h8" /></svg>
+                        <span>Tiếp đón &amp; Hàng đợi</span>
+                    </a>
                 }
 
                 @if (CurrentUser.HasPermission(PermissionCodes.ClinicalRead) || CurrentUser.HasPermission(PermissionCodes.LabRead) || CurrentUser.HasPermission(PermissionCodes.ImagingRead))
@@ -37,15 +69,24 @@
                 }
                 @if (CurrentUser.HasPermission(PermissionCodes.ClinicalRead))
                 {
-                    <a class="nav-link" asp-area="Clinical" asp-controller="Clinical" asp-action="Index">Khám bệnh (EMR)</a>
+                    <a class="nav-link" asp-area="Clinical" asp-controller="Clinical" asp-action="Index">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" /><rect x="9" y="3" width="6" height="4" rx="1" /><path d="M9 12h6M9 16h4" /></svg>
+                        <span>Khám bệnh (EMR)</span>
+                    </a>
                 }
                 @if (CurrentUser.HasPermission(PermissionCodes.LabRead))
                 {
-                    <a class="nav-link" asp-area="Laboratory" asp-controller="Laboratory" asp-action="Index">Xét nghiệm (LIS)</a>
+                    <a class="nav-link" asp-area="Laboratory" asp-controller="Laboratory" asp-action="Index">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3" /></svg>
+                        <span>Xét nghiệm (LIS)</span>
+                    </a>
                 }
                 @if (CurrentUser.HasPermission(PermissionCodes.ImagingRead))
                 {
-                    <a class="nav-link" asp-area="Laboratory" asp-controller="Imaging" asp-action="Index">Chẩn đoán hình ảnh</a>
+                    <a class="nav-link" asp-area="Laboratory" asp-controller="Imaging" asp-action="Index">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="12" cy="12" r="3" /></svg>
+                        <span>Chẩn đoán hình ảnh</span>
+                    </a>
                 }
 
                 @if (CurrentUser.HasPermission(PermissionCodes.InpatientRead) || CurrentUser.HasPermission(PermissionCodes.NursingRead) || CurrentUser.HasPermission(PermissionCodes.EmergencyManage) || CurrentUser.HasPermission(PermissionCodes.SurgeryRead))
@@ -54,19 +95,31 @@
                 }
                 @if (CurrentUser.HasPermission(PermissionCodes.EmergencyManage))
                 {
-                    <a class="nav-link" asp-area="Inpatient" asp-controller="Emergency" asp-action="Index">Khoa Cấp cứu</a>
+                    <a class="nav-link" asp-area="Inpatient" asp-controller="Emergency" asp-action="Index">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M4 12h16" /></svg>
+                        <span>Khoa Cấp cứu</span>
+                    </a>
                 }
                 @if (CurrentUser.HasPermission(PermissionCodes.InpatientRead))
                 {
-                    <a class="nav-link" asp-area="Inpatient" asp-controller="Inpatient" asp-action="Index">Nội trú &amp; Sơ đồ giường</a>
+                    <a class="nav-link" asp-area="Inpatient" asp-controller="Inpatient" asp-action="Index">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v11M3 14h18v4M21 14v-3a3 3 0 0 0-3-3h-7v6" /></svg>
+                        <span>Nội trú &amp; Sơ đồ giường</span>
+                    </a>
                 }
                 @if (CurrentUser.HasPermission(PermissionCodes.NursingRead))
                 {
-                    <a class="nav-link" asp-area="Inpatient" asp-controller="Nursing" asp-action="Index">Điều dưỡng &amp; Y lệnh</a>
+                    <a class="nav-link" asp-area="Inpatient" asp-controller="Nursing" asp-action="Index">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4" /></svg>
+                        <span>Điều dưỡng &amp; Y lệnh</span>
+                    </a>
                 }
                 @if (CurrentUser.HasPermission(PermissionCodes.SurgeryRead))
                 {
-                    <a class="nav-link" asp-area="Inpatient" asp-controller="Surgery" asp-action="Index">Lịch Phẫu thuật</a>
+                    <a class="nav-link" asp-area="Inpatient" asp-controller="Surgery" asp-action="Index">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+                        <span>Lịch Phẫu thuật</span>
+                    </a>
                 }
 
                 @if (CurrentUser.HasPermission(PermissionCodes.PharmacyRead) || CurrentUser.HasPermission(PermissionCodes.InventoryManage) || CurrentUser.HasPermission(PermissionCodes.BillingRead))
@@ -75,21 +128,33 @@
                 }
                 @if (CurrentUser.HasPermission(PermissionCodes.PharmacyRead))
                 {
-                    <a class="nav-link" asp-area="Pharmacy" asp-controller="Pharmacy" asp-action="Index">Kho Dược &amp; Cấp phát</a>
+                    <a class="nav-link" asp-area="Pharmacy" asp-controller="Pharmacy" asp-action="Index">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3" /><path d="M12 8v8M8 12h8" /></svg>
+                        <span>Kho Dược &amp; Cấp phát</span>
+                    </a>
                 }
                 @if (CurrentUser.HasPermission(PermissionCodes.InventoryManage))
                 {
-                    <a class="nav-link" asp-area="Pharmacy" asp-controller="Pharmacy" asp-action="Inventory">Vật tư &amp; Mua hàng</a>
+                    <a class="nav-link" asp-area="Pharmacy" asp-controller="Pharmacy" asp-action="Inventory">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l8-4 8 4v10l-8 4-8-4V7z" /><path d="M12 11v10M4 7l8 4 8-4" /></svg>
+                        <span>Vật tư &amp; Mua hàng</span>
+                    </a>
                 }
                 @if (CurrentUser.HasPermission(PermissionCodes.BillingRead))
                 {
-                    <a class="nav-link" asp-area="Billing" asp-controller="Billing" asp-action="Index">Viện phí &amp; Thu ngân</a>
+                    <a class="nav-link" asp-area="Billing" asp-controller="Billing" asp-action="Index">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 10h18" /></svg>
+                        <span>Viện phí &amp; Thu ngân</span>
+                    </a>
                 }
 
                 @if (CurrentUser.HasPermission(PermissionCodes.PortalAccess))
                 {
                     <div class="sh-nav-section">Bệnh nhân</div>
-                    <a class="nav-link" asp-area="Portal" asp-controller="Portal" asp-action="Index">Cổng bệnh nhân</a>
+                    <a class="nav-link" asp-area="Portal" asp-controller="Portal" asp-action="Index">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /></svg>
+                        <span>Cổng bệnh nhân</span>
+                    </a>
                 }
 
                 @if (CurrentUser.HasPermission(PermissionCodes.ReportRead) || CurrentUser.HasPermission(PermissionCodes.HrManage) || CurrentUser.HasPermission(PermissionCodes.AdminUserManage) || CurrentUser.HasPermission(PermissionCodes.AdminCatalogManage) || CurrentUser.HasPermission(PermissionCodes.AuditLogRead))
@@ -98,41 +163,78 @@
                 }
                 @if (CurrentUser.HasPermission(PermissionCodes.ReportRead))
                 {
-                    <a class="nav-link" asp-area="Reports" asp-controller="Reports" asp-action="Index">Báo cáo hoạt động</a>
+                    <a class="nav-link" asp-area="Reports" asp-controller="Reports" asp-action="Index">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M7 16v-5M12 16V7M17 16v-8" /></svg>
+                        <span>Báo cáo hoạt động</span>
+                    </a>
                 }
                 @if (CurrentUser.HasPermission(PermissionCodes.HrManage))
                 {
-                    <a class="nav-link" asp-area="HR" asp-controller="Hr" asp-action="Index">Nhân sự &amp; Ca trực</a>
+                    <a class="nav-link" asp-area="HR" asp-controller="Hr" asp-action="Index">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3" /><circle cx="17" cy="9" r="2.5" /><path d="M3 19c1-3 3.5-4.5 6-4.5s5 1.5 6 4.5M15 14.5c2 0 4 1.2 5 3.5" /></svg>
+                        <span>Nhân sự &amp; Ca trực</span>
+                    </a>
                 }
                 @if (CurrentUser.HasPermission(PermissionCodes.AdminCatalogManage))
                 {
-                    <a class="nav-link" asp-area="Admin" asp-controller="Catalogs" asp-action="Index">Danh mục Bệnh viện</a>
+                    <a class="nav-link" asp-area="Admin" asp-controller="Catalogs" asp-action="Index">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
+                        <span>Danh mục Bệnh viện</span>
+                    </a>
                 }
                 @if (CurrentUser.HasPermission(PermissionCodes.AdminUserManage))
                 {
-                    <a class="nav-link" asp-area="Admin" asp-controller="Users" asp-action="Index">Tài khoản &amp; Phân quyền</a>
+                    <a class="nav-link" asp-area="Admin" asp-controller="Users" asp-action="Index">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="4" /><path d="M3 20c1.5-3.5 4-5 7-5M17 14l2 2 3-3" /></svg>
+                        <span>Tài khoản &amp; Phân quyền</span>
+                    </a>
                 }
                 @if (CurrentUser.HasPermission(PermissionCodes.AdminRoleManage))
                 {
-                    <a class="nav-link" asp-area="Admin" asp-controller="Roles" asp-action="Index">Vai trò &amp; Ma trận quyền</a>
+                    <a class="nav-link" asp-area="Admin" asp-controller="Roles" asp-action="Index">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6z" /></svg>
+                        <span>Vai trò &amp; Ma trận quyền</span>
+                    </a>
                 }
                 @if (CurrentUser.HasPermission(PermissionCodes.AuditLogRead) || CurrentUser.HasPermission(PermissionCodes.AdminSystemStatusRead))
                 {
-                    <a class="nav-link" asp-area="Admin" asp-controller="System" asp-action="AuditLogs">Audit &amp; Hệ thống</a>
+                    <a class="nav-link" asp-area="Admin" asp-controller="System" asp-action="AuditLogs">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3" /><path d="M12 3v3M12 18v3M3 12h3M18 12h3" /></svg>
+                        <span>Audit &amp; Hệ thống</span>
+                    </a>
                 }
             </nav>
+
+            <div class="sh-sidebar-footer">
+                <div class="fw-semibold text-white-50">Bệnh viện E &bull; HIS</div>
+                <div class="small" id="shLiveClock">Asia/Ho_Chi_Minh</div>
+            </div>
         </aside>
 
         <div class="sh-main">
             <header class="sh-topbar no-print">
                 <div class="d-flex align-items-center gap-2">
-                    <button type="button" class="btn btn-sm btn-outline-secondary d-lg-none" onclick="document.getElementById('shSidebar').classList.toggle('show')">Menu</button>
+                    <button id="shSidebarToggle" type="button" class="btn btn-sm btn-outline-secondary d-lg-none" aria-label="Mở menu">
+                        Menu
+                    </button>
                     <div>
-                        <h5 class="mb-0 fw-semibold">@ViewData["Title"]</h5>
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <h5 class="mb-0 fw-bold text-dark">@ViewData["Title"]</h5>
+                            <span class="sh-hospital-pill d-none d-sm-inline-flex">
+                                <span class="sh-hospital-dot"></span>
+                                Bệnh viện E
+                            </span>
+                        </div>
                     </div>
                 </div>
-                <div class="d-flex align-items-center gap-3">
-                    <span class="badge bg-light text-dark border">@CurrentUser.FullName (@string.Join(", ", CurrentUser.Roles))</span>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <div class="sh-user-chip">
+                        <span class="sh-user-avatar">@initials</span>
+                        <div class="lh-sm">
+                            <div class="small fw-semibold text-dark">@fullName</div>
+                            <div class="text-muted" style="font-size: 0.7rem;">@string.Join(", ", CurrentUser.Roles)</div>
+                        </div>
+                    </div>
                     <a class="btn btn-sm btn-outline-primary" asp-area="" asp-controller="Account" asp-action="ChangePassword">Đổi mật khẩu</a>
                     <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
                         <button type="submit" class="btn btn-sm btn-outline-danger">Đăng xuất</button>
@@ -143,16 +245,18 @@
             <main class="sh-content">
                 @if (TempData["Success"] is string okMsg)
                 {
-                    <div class="alert alert-success alert-dismissible fade show no-print" role="alert">
-                        @okMsg
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    <div class="alert alert-success alert-dismissible fade show no-print d-flex align-items-center gap-2" role="alert">
+                        <span class="fw-bold">&#10003;</span>
+                        <span>@okMsg</span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
                     </div>
                 }
                 @if (TempData["Error"] is string errMsg)
                 {
-                    <div class="alert alert-danger alert-dismissible fade show no-print" role="alert">
-                        @errMsg
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    <div class="alert alert-danger alert-dismissible fade show no-print d-flex align-items-center gap-2" role="alert">
+                        <span class="fw-bold">!</span>
+                        <span>@errMsg</span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
                     </div>
                 }
                 @RenderBody()
@@ -162,8 +266,10 @@
 }
 else
 {
-    <main class="container py-5">
-        @RenderBody()
+    <main class="sh-auth-shell">
+        <div class="container">
+            @RenderBody()
+        </div>
     </main>
 }
 
@@ -171,6 +277,7 @@ else
 <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
 <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
 <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
 @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

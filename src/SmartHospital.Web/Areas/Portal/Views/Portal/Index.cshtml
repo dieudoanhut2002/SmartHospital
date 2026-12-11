@@ -15,14 +15,19 @@
 }
 else
 {
-    <div class="sh-card p-3 mb-3">
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div class="sh-hero-banner mb-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 position-relative" style="z-index: 1;">
             <div>
-                <h5 class="fw-bold mb-1">Xin chào, @patient.FullName</h5>
-                <div class="small text-muted">Mã hồ sơ bệnh nhân: <strong>@patient.PatientCode</strong></div>
+                <span class="badge bg-white text-dark fw-semibold px-2 py-1 mb-1">Bệnh viện E &bull; Cổng bệnh nhân</span>
+                <h4 class="fw-bold mb-1">Xin chào, @patient.FullName</h4>
+                <div class="small text-white-50">Mã hồ sơ bệnh nhân: <strong class="text-white">@patient.PatientCode</strong></div>
             </div>
         </div>
-        <form asp-action="UpdateContact" method="post" class="row g-2 mt-2">
+    </div>
+
+    <div class="sh-card p-3 p-md-4 mb-3">
+        <h6 class="fw-bold mb-2">Thông tin liên hệ</h6>
+        <form asp-action="UpdateContact" method="post" class="row g-2">
             <div class="col-md-3"><input name="phoneNumber" value="@patient.PhoneNumber" class="form-control form-control-sm" placeholder="Số điện thoại" /></div>
             <div class="col-md-3"><input name="email" value="@patient.Email" class="form-control form-control-sm" placeholder="Email" /></div>
             <div class="col-md-4"><input name="address" value="@patient.Address" class="form-control form-control-sm" placeholder="Địa chỉ liên hệ" /></div>

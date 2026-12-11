@@ -32,6 +32,9 @@ public class HomeController(
 
         ViewBag.Facilities = facilities;
         ViewBag.ActiveFacilityId = activeFacilityId;
+        ViewBag.HospitalName = await db.Hospitals.AsNoTracking()
+            .Select(h => h.Name)
+            .FirstOrDefaultAsync(cancellationToken) ?? "Bệnh viện E";
 
         var notifications = await db.Notifications.AsNoTracking()
             .Where(n => n.RecipientUserId == currentUser.UserId || n.RecipientUserId == null)
